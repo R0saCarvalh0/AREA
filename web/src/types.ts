@@ -10,6 +10,17 @@ export interface UserSummary extends UserInfo {
   created_at: string;
 }
 
+export interface AdminAction {
+  id: string;
+  admin_id: string | null;
+  admin_mail: string;
+  target_id: string | null;
+  target_mail: string;
+  action: string;
+  message: string | null;
+  created_at: string;
+}
+
 export interface AuthResponse {
   access_token: string;
   user: UserInfo;

@@ -994,6 +994,16 @@ select {
   outline-offset: 1px;
 }
 
+.admin-history {
+  margin-top: 3rem;
+}
+
+.admin-table .admin-message {
+  min-width: 16rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 .admin-pagination {
   display: flex;
   align-items: center;

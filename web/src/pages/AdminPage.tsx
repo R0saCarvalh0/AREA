@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { apiRequest, errorMessage } from '../api';
 import { useAuth } from '../auth/AuthContext';
 import { Modal } from '../dialogs/Modal';
+import { AdminHistory } from './AdminHistory';
 import type { UserSummary } from '../types';
 
 const pageSize = 20;
@@ -23,6 +24,7 @@ function AdminPage() {
   const [busyId, setBusyId] = useState<string | null>(null);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
+  const [historyKey, setHistoryKey] = useState(0);
   const lastRequest = useRef(0);
   const usersTitle = useRef<HTMLHeadingElement>(null);
 
@@ -101,6 +103,7 @@ function AdminPage() {
         body: reason ? JSON.stringify({ message: reason }) : undefined,
       }, auth.token);
       setMessage(`${user.name} is now ${user.active ? 'blocked' : 'active'}.`);
+      setHistoryKey((key) => key + 1);
       await loadUsers();
     } catch (requestError) {
       setError(errorMessage(requestError, 'Unable to update this user.'));
@@ -223,6 +226,7 @@ function AdminPage() {
           </nav>
         )}
       </section>
+      <AdminHistory token={auth.token} refreshKey={historyKey} />
       {userToBlock && (
         <Modal labelledBy="block-user-title" onClose={() => setUserToBlock(null)}>
           <h2 className="dialog-title" id="block-user-title">Block {userToBlock.name}?</h2>
