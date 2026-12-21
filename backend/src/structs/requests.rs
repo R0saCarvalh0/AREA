@@ -103,6 +103,18 @@ pub struct ConnectedResponse {
 }
 
 #[derive(Deserialize, ToSchema)]
+pub struct RangeRequest {
+    pub begin: i64,
+    pub end: i64,
+}
+
+#[derive(Deserialize, ToSchema)]
+pub struct SwitchActiveRequest {
+    /// Required to block a user, optional to unblock. 500 characters maximum.
+    pub message: Option<String>,
+}
+
+#[derive(Deserialize, ToSchema)]
 pub struct UserRangeRequest {
     pub begin: i64,
     pub end: i64,

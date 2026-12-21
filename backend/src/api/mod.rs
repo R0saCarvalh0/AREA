@@ -34,6 +34,7 @@ pub fn configure(cfg: &mut web::ServiceConfig) {
         about::about_json,
         admin::is_admin, admin::is_active, admin::switch_active,
         admin::users_count, admin::users_list, admin::users_search,
+        admin::actions_count, admin::actions_list,
         auth::register, auth::verify, auth::login, auth::get_jwt, auth::disconnect,
         health::health,
         services::connect_service, services::connect_callback, services::disconnect_service,
@@ -48,7 +49,7 @@ pub fn configure(cfg: &mut web::ServiceConfig) {
     ),
     components(
         schemas(
-            db::User, requests::UserInfo, db::UserSummary,
+            db::User, requests::UserInfo, db::UserSummary, db::AdminAction,
             db::RefreshToken,
             db::PageSetup, db::PageSetupSummary,         
             requests::TokenResponse,
@@ -59,6 +60,7 @@ pub fn configure(cfg: &mut web::ServiceConfig) {
             requests::DeleteResponse,
             requests::SavePageSetupRequest,
             requests::UserRangeRequest, requests::SearchUsersRequest,
+            requests::RangeRequest, requests::SwitchActiveRequest,
         )
     )
 )]
