@@ -1,6 +1,22 @@
 // @generated automatically by Diesel CLI.
 
 diesel::table! {
+    admin_actions (id) {
+        id -> Uuid,
+        admin_id -> Nullable<Uuid>,
+        #[max_length = 255]
+        admin_mail -> Varchar,
+        target_id -> Nullable<Uuid>,
+        #[max_length = 255]
+        target_mail -> Varchar,
+        #[max_length = 50]
+        action -> Varchar,
+        message -> Nullable<Text>,
+        created_at -> Timestamptz,
+    }
+}
+
+diesel::table! {
     oauth_connections (id) {
         id -> Uuid,
         user_id -> Uuid,
@@ -54,6 +70,7 @@ diesel::joinable!(page_setups -> users (user_id));
 diesel::joinable!(refresh_tokens -> users (user_id));
 
 diesel::allow_tables_to_appear_in_same_query!(
+    admin_actions,
     oauth_connections,
     page_setups,
     refresh_tokens,

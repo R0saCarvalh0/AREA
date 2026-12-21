@@ -5,7 +5,7 @@ use serde::{Serialize};
 use serde_json::Value;
 use uuid::Uuid;
 
-use crate::schema::{users, refresh_tokens, oauth_connections, page_setups};
+use crate::schema::{admin_actions, users, refresh_tokens, oauth_connections, page_setups};
 
 #[derive(Debug, Clone, Queryable, Selectable, Insertable, ToSchema)]
 #[diesel(table_name = users)]
@@ -50,6 +50,20 @@ pub struct PageSetup {
 pub struct PageSetupSummary {
     pub id: Uuid,
     pub name: String,
+}
+
+#[derive(Debug, Clone, Queryable, Selectable, Insertable, Serialize, ToSchema)]
+#[diesel(table_name = admin_actions)]
+#[diesel(check_for_backend(Pg))]
+pub struct AdminAction {
+    pub id: Uuid,
+    pub admin_id: Option<Uuid>,
+    pub admin_mail: String,
+    pub target_id: Option<Uuid>,
+    pub target_mail: String,
+    pub action: String,
+    pub message: Option<String>,
+    pub created_at: DateTime<Utc>,
 }
 
 #[derive(Debug, Clone, Queryable, Selectable, Insertable, ToSchema)]
