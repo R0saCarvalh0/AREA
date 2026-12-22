@@ -3,6 +3,7 @@ import { apiRequest, errorMessage } from '../api';
 import { useAuth } from '../auth/AuthContext';
 import { Modal } from '../dialogs/Modal';
 import { AdminHistory } from './AdminHistory';
+import { AdminServices } from './AdminServices';
 import type { UserSummary } from '../types';
 
 const pageSize = 20;
@@ -226,6 +227,7 @@ function AdminPage() {
           </nav>
         )}
       </section>
+      <AdminServices token={auth.token} refreshKey={historyKey} onChange={() => setHistoryKey((key) => key + 1)} />
       <AdminHistory token={auth.token} refreshKey={historyKey} />
       {userToBlock && (
         <Modal labelledBy="block-user-title" onClose={() => setUserToBlock(null)}>

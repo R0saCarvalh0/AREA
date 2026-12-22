@@ -7,6 +7,8 @@ const pageSize = 20;
 const actionLabels: Record<string, string> = {
   block: 'Blocked',
   unblock: 'Unblocked',
+  disable_service: 'Disabled service',
+  enable_service: 'Enabled service',
 };
 
 function AdminHistory({ token, refreshKey }: { token: string | null; refreshKey: number }) {
@@ -62,7 +64,7 @@ function AdminHistory({ token, refreshKey }: { token: string | null; refreshKey:
                 <th scope="col">Date</th>
                 <th scope="col">Admin</th>
                 <th scope="col">Action</th>
-                <th scope="col">User</th>
+                <th scope="col">Target</th>
                 <th scope="col">Message</th>
               </tr>
             </thead>
@@ -74,7 +76,7 @@ function AdminHistory({ token, refreshKey }: { token: string | null; refreshKey:
                   </td>
                   <td>{action.admin_mail}</td>
                   <td>{actionLabels[action.action] ?? action.action}</td>
-                  <td>{action.target_mail}</td>
+                  <td>{action.target_mail ?? action.target_service ?? ''}</td>
                   <td className="admin-message">{action.message ?? ''}</td>
                 </tr>
               ))}

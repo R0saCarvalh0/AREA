@@ -994,6 +994,7 @@ select {
   outline-offset: 1px;
 }
 
+.admin-services,
 .admin-history {
   margin-top: 3rem;
 }

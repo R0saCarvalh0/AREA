@@ -10,12 +10,23 @@ export interface UserSummary extends UserInfo {
   created_at: string;
 }
 
+export interface AdminService {
+  name: string;
+  label: string;
+  auth_required: boolean;
+  disabled: boolean;
+  disabled_at: string | null;
+  message: string | null;
+  running_areas: number;
+}
+
 export interface AdminAction {
   id: string;
   admin_id: string | null;
   admin_mail: string;
   target_id: string | null;
-  target_mail: string;
+  target_mail: string | null;
+  target_service: string | null;
   action: string;
   message: string | null;
   created_at: string;
