@@ -103,3 +103,15 @@ pub async fn delete_oauth_connection(
     .await?;
     Ok(())
 }
+
+pub async fn list_user_providers(
+    conn: &mut AsyncPgConnection,
+    uid: Uuid,
+) -> Result<Vec<(String, DateTime<Utc>)>, Error> {
+    oauth_connections::table
+        .filter(oauth_connections::user_id.eq(uid))
+        .order(oauth_connections::provider.asc())
+        .select((oauth_connections::provider, oauth_connections::expires_at))
+        .load(conn)
+        .await
+}

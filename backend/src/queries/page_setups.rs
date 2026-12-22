@@ -108,3 +108,15 @@ pub async fn delete_page_setups(
         .execute(conn)
         .await
 }
+
+pub async fn list_user_page_setups(
+    conn: &mut AsyncPgConnection,
+    user_id: Uuid,
+) -> Result<Vec<PageSetup>, Error> {
+    page_setups::table
+        .filter(page_setups::user_id.eq(user_id))
+        .select(PageSetup::as_select())
+        .order(page_setups::name.asc())
+        .load(conn)
+        .await
+}

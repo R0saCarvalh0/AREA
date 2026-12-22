@@ -110,7 +110,7 @@ pub struct RangeRequest {
 
 #[derive(Deserialize, ToSchema)]
 pub struct SwitchActiveRequest {
-    /// Required to block a user, optional to unblock. 500 characters maximum.
+    /// Required to block a user or disable a service, optional otherwise. 500 characters maximum.
     pub message: Option<String>,
 }
 
@@ -132,4 +132,38 @@ pub struct SearchUsersRequest {
     pub search: String,
     pub limit: i64,
     pub active: Option<bool>,
+}
+
+#[derive(Serialize, ToSchema)]
+pub struct AdminServiceSummary {
+    pub name: String,
+    pub label: String,
+    pub auth_required: bool,
+    pub disabled: bool,
+    pub disabled_at: Option<DateTime<Utc>>,
+    pub message: Option<String>,
+    pub running_areas: usize,
+}
+
+#[derive(Serialize, ToSchema)]
+pub struct AdminUserArea {
+    pub id: Uuid,
+    pub name: String,
+    pub active: bool,
+    pub services: Vec<String>,
+    pub config: Value,
+    pub created_at: DateTime<Utc>,
+    pub updated_at: DateTime<Utc>,
+}
+
+#[derive(Serialize, ToSchema)]
+pub struct AdminConnectionSummary {
+    pub provider: String,
+    pub expires_at: DateTime<Utc>,
+}
+
+#[derive(Serialize, ToSchema)]
+pub struct AdminUserAreas {
+    pub areas: Vec<AdminUserArea>,
+    pub connections: Vec<AdminConnectionSummary>,
 }
