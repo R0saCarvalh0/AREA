@@ -7,7 +7,7 @@ use crate::{
     db::DbPool,
     middleware::jwt_auth,
     queries::oauth_connections::{delete_oauth_connection, insert_oauth_connection, oauth_connection_exists},
-    services::{oauth, registry::Registry, traits::ServiceError, connection::enc},
+    services::{oauth, manager::ServiceManager, registry::Registry, traits::ServiceError, connection::enc},
     structs::{oauth::{ClientCreds, NewOauthConnection, PendingAuth, PendingAuths}, requests::{ConnectUrlResponse, ConnectedResponse, MessageResponse, OAuthCallbackQuery, ServiceUrlInfo}},
     utils::{http_err, redirect},
 };
@@ -27,7 +27,7 @@ use crate::{
 #[post("/connect/{service}")]
 pub async fn connect_service(
     registry: web::Data<Registry>, pending: web::Data<PendingAuths>, req: HttpRequest,
-    path: web::Path<ServiceUrlInfo>, db: web::Data<DbPool>,
+    path: web::Path<ServiceUrlInfo>, db: web::Data<DbPool>, manager: web::Data<ServiceManager>,
 ) -> impl Responder {
     let mut conn = match db.get().await {
         Ok(c) => c,
@@ -45,6 +45,9 @@ pub async fn connect_service(
     let Some(cfg) = service.auth() else {
         return http_err(StatusCode::BAD_REQUEST, "This service does not use OAuth")
     };
+    if manager.is_service_disabled(&name) {
+        return http_err(StatusCode::CONFLICT, "This service is disabled by an administrator")
+    }
     match oauth_connection_exists(&mut conn, auth.user_id, &name).await {
         Ok(false) => {}, Ok(true) => return http_err(StatusCode::CONFLICT, "Already connected"),
         Err(_) => return http_err(StatusCode::INTERNAL_SERVER_ERROR, "Failed to check connection"),

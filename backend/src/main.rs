@@ -108,6 +108,11 @@ async fn main() -> Result<()> {
     let pending_signups = web::Data::new(PendingSignups::new());
     let mailer_data = web::Data::new(mailer::Mailer::from_env().expect("SMTP config"));
     let service_manager = web::Data::new(ServiceManager::new());
+    {
+        let mut conn = db.get().await.map_err(|err| anyhow!(err.to_string()))?;
+        let disabled = queries::disabled_services::list_disabled_services(&mut conn).await?;
+        service_manager.set_disabled_services(disabled.into_iter().map(|service| service.name));
+    }
 
     let server = HttpServer::new(move || {
         App::new()

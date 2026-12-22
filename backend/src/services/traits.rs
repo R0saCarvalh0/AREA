@@ -84,6 +84,8 @@ pub enum ServiceError {
     AlreadyActive,
     #[error("service is not active")]
     NotActive,
+    #[error("service {0} is disabled by an administrator")]
+    ServiceDisabled(String),
     #[error("internal error: {0}")]
     Internal(String),
     #[error("upstream error: {0}")]

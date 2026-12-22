@@ -1,6 +1,6 @@
 use std::{collections::{HashMap, HashSet}, sync::Arc, time::Duration};
 
-use dashmap::DashMap;
+use dashmap::{DashMap, DashSet};
 use serde::Deserialize;
 use serde_json::{json, Value};
 use tokio::sync::watch;
@@ -46,9 +46,15 @@ pub struct LinkEndpoint {
     pub input: Option<String>,
 }
 
+struct RunningSetup {
+    stop: watch::Sender<bool>,
+    services: HashSet<String>,
+}
+
 #[derive(Clone, Default)]
 pub struct ServiceManager {
-    running: Arc<DashMap<(Uuid, Uuid), watch::Sender<bool>>>,
+    running: Arc<DashMap<(Uuid, Uuid), RunningSetup>>,
+    disabled: Arc<DashSet<String>>,
 }
 
 impl ServiceManager {
@@ -69,6 +75,10 @@ impl ServiceManager {
         if self.running.contains_key(&key) {
             return Err(ServiceError::AlreadyActive);
         }
+        let services: HashSet<String> = config.nodes.iter().map(|node| node.service.clone()).collect();
+        if let Some(name) = self.first_disabled(&services) {
+            return Err(ServiceError::ServiceDisabled(name));
+        }
 
         for node in &config.nodes {
             let service = registry.get(&node.service).ok_or_else(|| ServiceError::UnknownFunction(node.service.clone()))?;
@@ -80,7 +90,11 @@ impl ServiceManager {
         let (stop_tx, stop_rx) = watch::channel(false);
         match self.running.entry(key) {
             dashmap::mapref::entry::Entry::Occupied(_) => return Err(ServiceError::AlreadyActive),
-            dashmap::mapref::entry::Entry::Vacant(entry) => { entry.insert(stop_tx); }
+            dashmap::mapref::entry::Entry::Vacant(entry) => { entry.insert(RunningSetup { stop: stop_tx, services: services.clone() }); }
+        }
+        if let Some(name) = self.first_disabled(&services) {
+            self.running.remove(&key);
+            return Err(ServiceError::ServiceDisabled(name));
         }
         let setup_id = setup.id;
         let user_id = setup.user_id;
@@ -92,8 +106,8 @@ impl ServiceManager {
 
     pub fn deactivate(&self, user_id: Uuid, setup_id: Uuid) -> Result<(), ServiceError> {
         let key = (user_id, setup_id);
-        let Some((_, sender)) = self.running.remove(&key) else { return Err(ServiceError::NotActive); };
-        let _ = sender.send(true);
+        let Some((_, running)) = self.running.remove(&key) else { return Err(ServiceError::NotActive); };
+        let _ = running.stop.send(true);
         Ok(())
     }
 
@@ -107,6 +121,36 @@ impl ServiceManager {
             .map(|entry| entry.key().1)
             .collect();
         for setup_id in setup_ids { let _ = self.deactivate(user_id, setup_id); }
+    }
+
+    pub fn set_disabled_services(&self, names: impl IntoIterator<Item = String>) {
+        self.disabled.clear();
+        for name in names { self.disabled.insert(name); }
+    }
+
+    pub fn is_service_disabled(&self, name: &str) -> bool {
+        self.disabled.contains(name)
+    }
+
+    pub fn disable_service(&self, name: &str) -> usize {
+        self.disabled.insert(name.to_string());
+        let keys: Vec<(Uuid, Uuid)> = self.running.iter()
+            .filter(|entry| entry.value().services.contains(name))
+            .map(|entry| *entry.key())
+            .collect();
+        keys.into_iter().filter(|(user_id, setup_id)| self.deactivate(*user_id, *setup_id).is_ok()).count()
+    }
+
+    pub fn running_with_service(&self, name: &str) -> usize {
+        self.running.iter().filter(|entry| entry.value().services.contains(name)).count()
+    }
+
+    pub fn enable_service(&self, name: &str) {
+        self.disabled.remove(name);
+    }
+
+    fn first_disabled(&self, services: &HashSet<String>) -> Option<String> {
+        services.iter().find(|name| self.disabled.contains(name.as_str())).cloned()
     }
 }
 

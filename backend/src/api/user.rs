@@ -206,7 +206,8 @@ pub async fn get_page_setups_route(
     params(("id" = Uuid, Path, description = "Page setup ID")),
     responses(
         (status = 200, description = "Page setup activated", body = MessageResponse),
-        (status = 400, body = MessageResponse), (status = 404, body = MessageResponse)
+        (status = 400, body = MessageResponse), (status = 404, body = MessageResponse),
+        (status = 409, description = "Already active, provider not connected, or service disabled", body = MessageResponse)
     ),
     security(("bearer_auth" = []))
 )]
@@ -232,6 +233,7 @@ pub async fn activate_page_setup_route(
         Ok(()) => HttpResponse::Ok().json(MessageResponse { message: "Page setup activated".into() }),
         Err(ServiceError::AlreadyActive) => http_err(StatusCode::CONFLICT, "Page setup is already active"),
         Err(ServiceError::NotConnected) => http_err(StatusCode::CONFLICT, "A required provider is not connected"),
+        Err(ServiceError::ServiceDisabled(name)) => http_err(StatusCode::CONFLICT, &format!("Service {name} is disabled by an administrator")),
         Err(ServiceError::Internal(message)) => http_err(StatusCode::INTERNAL_SERVER_ERROR, &message),
         Err(ServiceError::Http(error)) => http_err(StatusCode::BAD_GATEWAY, &error.to_string()),
         Err(ServiceError::Upstream(message)) => http_err(StatusCode::BAD_GATEWAY, &message),
