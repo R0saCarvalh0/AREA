@@ -8,11 +8,23 @@ diesel::table! {
         admin_mail -> Varchar,
         target_id -> Nullable<Uuid>,
         #[max_length = 255]
-        target_mail -> Varchar,
+        target_mail -> Nullable<Varchar>,
         #[max_length = 50]
         action -> Varchar,
         message -> Nullable<Text>,
         created_at -> Timestamptz,
+        #[max_length = 255]
+        target_service -> Nullable<Varchar>,
+    }
+}
+
+diesel::table! {
+    disabled_services (name) {
+        #[max_length = 255]
+        name -> Varchar,
+        disabled_by -> Nullable<Uuid>,
+        message -> Text,
+        disabled_at -> Timestamptz,
     }
 }
 
@@ -65,12 +77,14 @@ diesel::table! {
     }
 }
 
+diesel::joinable!(disabled_services -> users (disabled_by));
 diesel::joinable!(oauth_connections -> users (user_id));
 diesel::joinable!(page_setups -> users (user_id));
 diesel::joinable!(refresh_tokens -> users (user_id));
 
 diesel::allow_tables_to_appear_in_same_query!(
     admin_actions,
+    disabled_services,
     oauth_connections,
     page_setups,
     refresh_tokens,
