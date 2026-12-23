@@ -999,6 +999,53 @@ select {
   margin-top: 3rem;
 }
 
+.admin-row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.admin-subtitle {
+  margin: 0.5rem 0 0;
+  font-size: 1.1rem;
+}
+
+.admin-list {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.admin-areas {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.admin-area {
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.admin-area h4 {
+  margin: 0 0 0.25rem;
+}
+
+.admin-area p {
+  margin: 0 0 0.5rem;
+}
+
+.admin-config {
+  max-height: 16rem;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 .admin-table .admin-message {
   min-width: 16rem;
   white-space: pre-wrap;

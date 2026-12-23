@@ -20,6 +20,21 @@ export interface AdminService {
   running_areas: number;
 }
 
+export interface AdminUserArea {
+  id: string;
+  name: string;
+  active: boolean;
+  services: string[];
+  config: unknown;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface AdminUserAreas {
+  areas: AdminUserArea[];
+  connections: { provider: string; expires_at: string }[];
+}
+
 export interface AdminAction {
   id: string;
   admin_id: string | null;

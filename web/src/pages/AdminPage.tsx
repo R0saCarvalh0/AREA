@@ -4,6 +4,7 @@ import { useAuth } from '../auth/AuthContext';
 import { Modal } from '../dialogs/Modal';
 import { AdminHistory } from './AdminHistory';
 import { AdminServices } from './AdminServices';
+import { AdminUserAreas } from './AdminUserAreas';
 import type { UserSummary } from '../types';
 
 const pageSize = 20;
@@ -21,6 +22,7 @@ function AdminPage() {
   const [status, setStatus] = useState<StatusFilter>('all');
   const [loading, setLoading] = useState(true);
   const [userToBlock, setUserToBlock] = useState<UserSummary | null>(null);
+  const [userAreas, setUserAreas] = useState<UserSummary | null>(null);
   const [blockMessage, setBlockMessage] = useState('');
   const [busyId, setBusyId] = useState<string | null>(null);
   const [error, setError] = useState('');
@@ -167,7 +169,7 @@ function AdminPage() {
                   <th scope="col">Role</th>
                   <th scope="col">Created</th>
                   <th scope="col">Status</th>
-                  <th scope="col">Action</th>
+                  <th scope="col">Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -178,7 +180,15 @@ function AdminPage() {
                     <td>{user.admin_level ? 'Admin' : 'User'}</td>
                     <td>{new Date(user.created_at).toLocaleDateString('en-GB')}</td>
                     <td>{user.active ? 'Active' : 'Blocked'}</td>
-                    <td>
+                    <td className="admin-row-actions">
+                      <button
+                        type="button"
+                        className="btn btn-secondary"
+                        aria-label={`View AREA of ${user.name}`}
+                        onClick={() => setUserAreas(user)}
+                      >
+                        View AREA
+                      </button>
                       {user.id === auth.user?.id ? 'Your account' : (
                         <button
                           type="button"
@@ -229,6 +239,9 @@ function AdminPage() {
       </section>
       <AdminServices token={auth.token} refreshKey={historyKey} onChange={() => setHistoryKey((key) => key + 1)} />
       <AdminHistory token={auth.token} refreshKey={historyKey} />
+      {userAreas && (
+        <AdminUserAreas token={auth.token} user={userAreas} onClose={() => setUserAreas(null)} />
+      )}
       {userToBlock && (
         <Modal labelledBy="block-user-title" onClose={() => setUserToBlock(null)}>
           <h2 className="dialog-title" id="block-user-title">Block {userToBlock.name}?</h2>
