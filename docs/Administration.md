@@ -1,6 +1,6 @@
 # Administration area
 
-The administration area lets an administrator list, search, filter, block and unblock users from the web client, and read the history of these actions. It also lets them disable and enable services. Through the API, an administrator can also inspect a user's AREA. It covers the `ENG-ADMIN` feature: section 6 lists what is done and what is missing.
+The administration area lets an administrator list, search, filter, block and unblock users from the web client, and read the history of these actions. It also lets them inspect a user's AREA, and disable and enable services. It covers the `ENG-ADMIN` feature: section 6 lists what is done and what is missing.
 
 ## 1. Access
 
@@ -23,6 +23,7 @@ The first administrator is created by `seed.sql`, from `ADMIN_MAIL`, `ADMIN_NAME
 - **Status filter:** All, Active or Blocked. It also applies to the search, and the number next to "Users" follows it.
 - **Block:** a dialog asks for a message. "Block user" stays disabled until the message contains text (500 characters maximum). Cancel or Escape closes the dialog without blocking.
 - **Unblock:** immediate, without a message.
+- **View AREA:** opens a dialog with the user's AREA (name, Running or Stopped, services, last update, each node, and the saved definition) and their connected services with the expiry date of the access. Tokens are never shown, because the server never sends them.
 - **Services:** below the users, one row per service with its number of running AREA, its status and the message. "Disable" opens a dialog that says how many AREA will stop; "Disable service" stays disabled until the message contains text (500 characters maximum). "Enable" is immediate.
 - **Action history:** below the users, 20 actions per page, most recent first. Each row shows the date, the administrator, the action (Blocked, Unblocked, Disabled service or Enabled service), the target (user email or service name) and the message. It is refreshed after each block or unblock.
 
@@ -155,7 +156,7 @@ The emails are copied when the action is saved, so the history stays readable af
 | An administrator role protects the area, and a normal user is refused | Done | `/admin` and any `/api/admin` route with a normal account |
 | Administrators can inspect and disable users; a disabled user can no longer authenticate | Done for new logins, and the user's AREA stop; an open session can last up to one day | `/admin`, then `/login` with the blocked account |
 | Administrators can inspect and disable services, and AREA that depend on them stop | Done | "Services" on `/admin`, then activate an AREA using the disabled service |
-| Administrators can inspect users' AREA without seeing third-party tokens | Done in the API; no screen yet | `GET /api/admin/users/{id}/areas` |
+| Administrators can inspect users' AREA without seeing third-party tokens | Done | "View AREA" on a user in `/admin`, or `GET /api/admin/users/{id}/areas` |
 | Administrative actions are recorded with their author and time | Done for users and services | "Action history" on `/admin`, or `POST /api/admin/actions/list` |
 | The area links to execution records when `SYS-OBS` is selected | Not applicable: `SYS-OBS` is not selected | |
 
@@ -163,7 +164,6 @@ Other known limits:
 
 - An administrator can block another administrator.
 - The history cannot be searched or filtered yet.
-- The web page has no screen yet for a user's AREA.
 - A running AREA is known only by the server process that runs it. After a restart, no AREA runs until its user activates it again.
 
 ## 7. Demonstration
@@ -175,8 +175,8 @@ Other known limits:
 5. Look at "Action history": the block, with its message, and the unblock are listed with your email and the time.
 6. With the normal account, open `/admin`: the dashboard opens instead.
 7. Call `GET /api/admin/users/count` with the token of the normal account: the server answers `403`.
-8. With a test account, activate an AREA that uses Discord. As the administrator, call `GET /api/admin/users/{id}/areas`: the AREA is listed with `"active": true`, and no token appears.
-9. On `/admin`, in "Services", disable Discord with the message "Test": the page says "1 AREA stopped". Call `GET /api/admin/users/{id}/areas` again: `"active": false`.
+8. With a test account, activate an AREA that uses Discord. As the administrator, click "View AREA" on that account: the AREA is listed as Running, and no token appears.
+9. On `/admin`, in "Services", disable Discord with the message "Test": the page says "1 AREA stopped". Click "View AREA" again: the AREA is Stopped.
 10. With the test account, activate the AREA again: `409`, "Service discord is disabled by an administrator".
 11. Click "Enable" on Discord. "Action history" shows both service actions.
 
@@ -186,6 +186,7 @@ Other known limits:
 | --- | --- |
 | `web/src/pages/AdminPage.tsx` | Page, filters and blocking dialog |
 | `web/src/pages/AdminServices.tsx` | Services table and disabling dialog |
+| `web/src/pages/AdminUserAreas.tsx` | Dialog with a user's AREA and connected services |
 | `web/src/pages/AdminHistory.tsx` | Action history table |
 | `web/src/routing/RouteGuards.tsx` | `AdminRoute` and redirection after login |
 | `backend/src/api/admin.rs` | Routes |
