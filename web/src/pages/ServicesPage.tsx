@@ -18,6 +18,7 @@ interface ServiceDefinition {
   name: string;
   label: string;
   auth_required: boolean;
+  disabled?: boolean;
   services: {
     acts: FunctionDefinition[];
     reacts: FunctionDefinition[];
@@ -70,6 +71,10 @@ function ServicesPage() {
                 <h2>{service.label}</h2>
                 <span>{service.auth_required ? 'Account connection required' : 'Server-configured'}</span>
               </div>
+              <span className={`service-status ${service.disabled ? 'service-status-off' : 'service-status-on'}`}>
+                <span className="service-status-dot" aria-hidden="true" />
+                {service.disabled ? 'Disabled by an administrator' : 'Active'}
+              </span>
             </header>
             <div className="service-catalog-functions">
               <section>

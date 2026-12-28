@@ -15,6 +15,8 @@
   --accent: #6e32b4;
   --accent-hover: #8246be;
   --error: #d24b50;
+  --success: #6fd39a;
+  --danger-text: #f07a7e;
   --on-accent: #f3eefa;
 }
 
@@ -67,6 +69,8 @@
   --accent: #7d4a12;
   --accent-hover: #633808;
   --error: #a32a22;
+  --success: #1f6b34;
+  --danger-text: #a32a22;
   --on-accent: #fff;
 }
 
@@ -101,6 +105,8 @@
   --accent: #23632f;
   --accent-hover: #194d23;
   --error: #982626;
+  --success: #1a5527;
+  --danger-text: #982626;
   --on-accent: #fff;
 }
 
@@ -116,6 +122,8 @@
   --accent: #3a4501;
   --accent-hover: #293100;
   --error: #7a0c0c;
+  --success: #1b420c;
+  --danger-text: #7a0c0c;
   --on-accent: #fff;
 }
 
@@ -1970,9 +1978,42 @@ select {
 .service-catalog-card > header {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 0.75rem;
   padding-bottom: 1rem;
   border-bottom: 1px solid var(--border);
+}
+
+.service-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-left: auto;
+  padding: 0.2rem 0.65rem;
+  border: 1px solid;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.service-status-on {
+  color: var(--success);
+  background: color-mix(in srgb, var(--success) 12%, var(--card));
+  border-color: color-mix(in srgb, var(--success) 45%, var(--card));
+}
+
+.service-status-off {
+  color: var(--danger-text);
+  background: color-mix(in srgb, var(--danger-text) 12%, var(--card));
+  border-color: color-mix(in srgb, var(--danger-text) 45%, var(--card));
+}
+
+.service-status-dot {
+  width: 0.55rem;
+  height: 0.55rem;
+  background: currentColor;
+  border-radius: 50%;
 }
 
 .service-catalog-card > header h2 {
