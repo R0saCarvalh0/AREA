@@ -157,12 +157,19 @@ pub async fn disconnect_service(req: HttpRequest, path: web::Path<ServiceUrlInfo
     get,
     path = "/api/services",
     responses(
-        (status = 200, description = "Documentation for all registered services")
+        (status = 200, description = "Documentation for all registered services, each with `disabled` set when an administrator disabled it")
     ),
     security(("bearer_auth" = []))
 )]
-pub async fn get_services(registry: web::Data<Registry>) -> impl Responder {
-    HttpResponse::Ok().json(registry.describe())
+pub async fn get_services(registry: web::Data<Registry>, manager: web::Data<ServiceManager>) -> impl Responder {
+    let services: Vec<serde_json::Value> = registry.all().map(|service| {
+        let mut description = service.describe();
+        if let Some(object) = description.as_object_mut() {
+            object.insert("disabled".into(), serde_json::Value::Bool(manager.is_service_disabled(service.name())));
+        }
+        description
+    }).collect();
+    HttpResponse::Ok().json(services)
 }
 
 pub fn configure(cfg: &mut web::ServiceConfig) {
