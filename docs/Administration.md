@@ -44,6 +44,7 @@ A service is one entry of `about.json`, such as `discord` or `soundcloud`. Disab
 - Every running AREA that has a node of this service is stopped at once. The success message gives their number.
 - Activating an AREA that uses it is refused: `POST /api/user/page-setup/{id}/activate` answers `409` with "Service discord is disabled by an administrator".
 - Connecting it through OAuth is refused: `POST /api/services/connect/{service}` answers `409`.
+- On `/services`, users see a "Disabled by an administrator" badge on the service instead of "Active". `GET /api/services` gives `"disabled": true` for it. `about.json` does not change.
 - AREA definitions, OAuth connections and tokens are kept. Enabling the service again does not restart the AREA: each user must activate them again.
 
 The list of disabled services is saved in the `disabled_services` table, and the server reloads it at startup, so a restart does not enable a service again.
